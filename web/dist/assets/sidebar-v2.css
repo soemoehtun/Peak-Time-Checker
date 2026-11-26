@@ -1,0 +1,55 @@
+:root { --nav-space: 288px; }
+html[data-sidebar=collapsed] { --nav-space: 112px; }
+html[data-sidebar=hidden] { --nav-space: 24px; }
+.topbar {
+  position: fixed; inset: 16px auto 16px 16px; z-index: 20;
+  width: 264px; display: flex; flex-direction: column;
+  background: linear-gradient(145deg, #fff, #f5f7fa);
+  border: 1px solid #e7ebf0; border-radius: 22px;
+  box-shadow: 0 12px 32px #26395312, inset 0 1px 0 #fff;
+  transition: width .2s ease, transform .2s ease;
+}
+.topbar-inner.shell-width { width: 100%; min-height: 0; margin: 0; padding: 28px 16px; flex-direction: column; align-items: stretch; gap: 30px; }
+.brand { height: 48px; padding: 0 10px; gap: 14px; font-size: 15px; text-align: left; }
+.brand img { display: none; }
+.brand:before { content: ''; width: 34px; height: 34px; flex: none; border-radius: 50%; background: radial-gradient(circle at 28% 20%, #b4e3ff, #7b9cff 48%, #6953ed 88%); box-shadow: inset 0 2px 5px #ffffff70, 0 3px 8px #767bdb22; }
+.brand span { min-width: 0; line-height: 1.4; }
+.tabs { flex-direction: column; align-items: stretch; gap: 10px; height: auto; }
+.tabs button { min-height: 52px; justify-content: flex-start; gap: 16px; padding: 14px 16px; border-radius: 13px; font-size: 14px; font-weight: 550; color: #4e5660; transition: background .15s, color .15s; }
+.tabs button svg { flex: none; width: 21px; height: 21px; }
+.tabs button:hover { background: #eaf0f7; color: #1263b5; }
+.tabs button[data-state=active] { background: linear-gradient(110deg, #dceeff, #dbe4fc); color: #1266c3; }
+.tabs button[data-state=active]:after { display: none; }
+.sidebar-footer { margin-top: auto; padding: 16px; }
+.sidebar-caption { border-top: 1px solid #e0e5ec; padding: 18px 10px 12px; color: #818791; font-size: 12px; }
+.sidebar-controls { display: flex; gap: 8px; }
+.sidebar-control, .sidebar-handle { display: inline-flex; justify-content: center; align-items: center; gap: 9px; min-height: 38px; border: 1px solid #e1e6ed; border-radius: 10px; background: #fff; color: #626d7b; font-size: 12px; }
+.sidebar-control { flex: 1; padding: 8px; }
+.sidebar-control svg, .sidebar-handle svg { width: 18px; height: 18px; flex: none; }
+.sidebar-control:hover, .sidebar-handle:hover { background: #edf4fe; color: #1266c3; }
+.sidebar-handle { position: fixed; z-index: 21; left: 0; top: 45%; width: 30px; height: 60px; border-radius: 0 22px 22px 0; box-shadow: 0 3px 16px #24395215; }
+.sidebar-handle[hidden], .sidebar-backdrop[hidden] { display: none; }
+.main-content.shell-width { width: min(calc(100% - var(--nav-space) - 24px), 1560px); margin-left: var(--nav-space); margin-right: 24px; padding-block: 30px 52px; transition: margin-left .2s ease, width .2s ease; }
+html[data-sidebar=collapsed] .topbar { width: 72px; }
+html[data-sidebar=collapsed] .topbar-inner { padding-inline: 10px; }
+html[data-sidebar=collapsed] .brand { padding-inline: 8px; gap: 0; }
+html[data-sidebar=collapsed] .brand span { display: none; }
+html[data-sidebar=collapsed] .tabs button { font-size: 0; gap: 0; padding-inline: 15px; }
+html[data-sidebar=collapsed] .sidebar-footer { padding: 10px; }
+html[data-sidebar=collapsed] .sidebar-caption { font-size: 0; padding: 12px 0 0; }
+html[data-sidebar=collapsed] .sidebar-controls { flex-direction: column; }
+html[data-sidebar=collapsed] .sidebar-control span { display: none; }
+html[data-sidebar=hidden] .topbar { transform: translateX(calc(-100% - 24px)); }
+.sidebar-backdrop { position: fixed; inset: 0; z-index: 19; background: #1e2c4245; backdrop-filter: blur(3px); }
+@media (min-width: 960px) and (max-width: 1300px) { .setup-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 731px) and (max-width: 959px) { .setup-grid { grid-template-columns: 1fr; } }
+@media (max-width: 730px) {
+  .topbar { inset: 10px auto 10px 10px; width: min(280px, calc(100vw - 44px)); transform: translateX(calc(-100% - 20px)); }
+  html[data-mobile-nav=open] .topbar { transform: translateX(0); }
+  .brand { height: 48px; }
+  .tabs { align-self: stretch; }
+  .main-content.shell-width { width: calc(100% - 40px); margin-inline: 20px; padding-block: 68px 32px; }
+  .sidebar-handle { top: 16px; left: 16px; width: 38px; height: 38px; min-height: 38px; border-radius: 11px; }
+  .sidebar-control[data-action=collapse] { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .topbar, .main-content.shell-width { transition: none; } }

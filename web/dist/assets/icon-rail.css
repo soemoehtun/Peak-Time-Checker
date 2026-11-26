@@ -1,0 +1,60 @@
+/* Permanent icon rail matching the reference's far-left navigation strip. */
+.tabs button:focus, .tabs button:focus-visible { outline: none; box-shadow: none; }
+html[data-nav-input=keyboard] .tabs button:focus-visible { box-shadow: inset 0 0 0 2px #6a9b7c; }
+@media (min-width: 731px) {
+  :root { --workspace-header-height: 60px; }
+  html[data-sidebar] { --nav-space: 80px; }
+  .main-content.shell-width { padding-top: 0; }
+  .page-intro {
+    height: var(--workspace-header-height);
+    min-height: var(--workspace-header-height);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0 -24px 24px;
+    padding: 0 24px;
+    border-bottom: 1px solid var(--line);
+  }
+  html[data-sidebar] .topbar,
+  html[data-sidebar] .topbar:is(:hover, :focus-within) {
+    width: 56px;
+    inset: 0 auto 0 0;
+    transform: none;
+    background: #fafbfa;
+    box-shadow: none;
+    border-right: 1px solid #e3e6e4;
+  }
+  html[data-sidebar] .topbar .topbar-inner {
+    padding: 0 7px 12px;
+    gap: 12px;
+    align-items: stretch;
+  }
+  html[data-sidebar] .topbar .brand {
+    height: var(--workspace-header-height);
+    min-height: var(--workspace-header-height);
+    margin-inline: -7px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+    border-bottom: 1px solid #e3e6e4;
+  }
+  html[data-sidebar] .topbar .brand img { width: 25px; height: 25px; }
+  html[data-sidebar] .topbar .brand span { display: none; }
+  html[data-sidebar] .topbar .tabs { gap: 8px; }
+  html[data-sidebar] .topbar .tabs:before { display: none; }
+  html[data-sidebar] .topbar .tabs button {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    border-radius: 5px;
+    font-size: 0;
+    color: #7c827e;
+  }
+  html[data-sidebar] .topbar .tabs button svg { width: 19px; height: 19px; }
+  html[data-sidebar] .topbar .tabs button:hover { background: #eff1ef; color: #343a36; }
+  html[data-sidebar] .topbar .tabs button[data-state=active] { background: #e9ece9; color: #293b30; }
+  html[data-sidebar] .topbar .sidebar-footer { display: none; }
+}
