@@ -33,9 +33,13 @@ func main() {
 	if *static != "" {
 		front = http.FileServer(http.Dir(*static))
 	}
+	writeTimeout := 2 * time.Minute
+	if cloudEnabled() {
+		writeTimeout = 280 * time.Second
+	}
 	server := &http.Server{
 		Addr: *addr, Handler: a.routes(front), ReadHeaderTimeout: 5 * time.Second,
-		ReadTimeout: 2 * time.Minute, WriteTimeout: 2 * time.Minute, IdleTimeout: 60 * time.Second,
+		ReadTimeout: 2 * time.Minute, WriteTimeout: writeTimeout, IdleTimeout: 60 * time.Second,
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()

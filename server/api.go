@@ -28,6 +28,7 @@ const (
 
 type upload struct {
 	id, owner, name string
+	cloudPath       string
 	source          source
 	sheets          []string
 	expires         time.Time
@@ -77,6 +78,7 @@ type app struct {
 	jobs        map[string]*job
 	queue       chan *job
 	workers     sync.WaitGroup
+	cloudSlots  chan struct{}
 }
 
 func newApp(workers int, uploadLimit, unzipLimit int64, ttl time.Duration) (*app, error) {
@@ -89,7 +91,7 @@ func newApp(workers int, uploadLimit, unzipLimit int64, ttl time.Duration) (*app
 		ctx: ctx, cancel: cancel, dir: dir, ttl: ttl,
 		uploadLimit: uploadLimit, unzipLimit: unzipLimit,
 		uploads: make(map[string]*upload), jobs: make(map[string]*job),
-		queue: make(chan *job, maxJobs),
+		queue: make(chan *job, maxJobs), cloudSlots: make(chan struct{}, workers),
 	}
 	for range workers {
 		a.workers.Go(a.worker)
@@ -202,7 +204,7 @@ func (a *app) routes(static http.Handler) http.Handler {
 	mux.Handle("/api/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store")
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		api.ServeHTTP(w, r)
+		a.cloudHydrate(api).ServeHTTP(w, r)
 	}))
 	if static != nil {
 		mux.Handle("/", static)
@@ -225,6 +227,10 @@ func safeName(name string) string {
 }
 
 func (a *app) handleUpload(w http.ResponseWriter, r *http.Request) {
+	if cloudEnabled() {
+		a.handleCloudUpload(w, r)
+		return
+	}
 	r.Body = http.MaxBytesReader(w, r.Body, a.uploadLimit+(1<<20))
 	reader, err := r.MultipartReader()
 	if err != nil {
@@ -433,6 +439,32 @@ func (a *app) handleStart(w http.ResponseWriter, r *http.Request) {
 	j := &job{owner: item.owner, dir: dir, input: item, config: cfg, ctx: ctx, cancel: cancel, state: state, expires: time.Now().Add(a.ttl)}
 	a.jobs[state.ID] = j
 	item.inUse++
+	if cloudEnabled() {
+		select {
+		case a.cloudSlots <- struct{}{}:
+		default:
+			delete(a.jobs, state.ID)
+			item.inUse--
+			a.mu.Unlock()
+			cancel()
+			os.RemoveAll(dir)
+			reject(w, http.StatusServiceUnavailable, "Processing is busy. Try again shortly.")
+			return
+		}
+		a.mu.Unlock()
+		defer func() { <-a.cloudSlots }()
+		stop := context.AfterFunc(r.Context(), cancel)
+		defer stop()
+		// Cloud work stays inside the request lifetime; completed files and job
+		// metadata are published before replying, so any instance can serve them.
+		a.process(j)
+		if err := a.persistCloudJob(r.Context(), j); err != nil {
+			reject(w, 503, a.cleanError(err))
+			return
+		}
+		respond(w, http.StatusAccepted, j.state)
+		return
+	}
 	// The number of registered jobs cannot exceed the queue capacity.
 	a.queue <- j
 	a.mu.Unlock()
